@@ -11,6 +11,7 @@ const { outputFiles } = await build({
   loader: { ".mp3": "dataurl" },
   write: false,
   minify: true,
+  charset: "utf8",
   format: "iife",
   target: "es2020",
 });

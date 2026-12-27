@@ -1,3 +1,5 @@
+import { companion, profile } from "./companion.js";
+import { infer } from "./likeness.js";
 import * as T from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
@@ -143,89 +145,7 @@ async function model(file) {
     },
   };
 }
-async function portrait(file, cutout) {
-  const url = URL.createObjectURL(file),
-    img = new Image();
-  img.src = url;
-  try {
-    await img.decode();
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-  const c = document.createElement("canvas"),
-    r = img.naturalWidth / img.naturalHeight;
-  c.width = cutout ? Math.round(960 * Math.min(1, r)) : 768;
-  c.height = cutout ? Math.round(960 * Math.min(1, 1 / r)) : 768;
-  if (!c.width || !c.height) throw Error("图片比例不适合");
-  const g = c.getContext("2d");
-  let d = Math.min(img.naturalWidth, img.naturalHeight);
-  if (cutout) g.drawImage(img, 0, 0, c.width, c.height);
-  else
-    g.drawImage(
-      img,
-      (img.naturalWidth - d) / 2,
-      (img.naturalHeight - d) / 2,
-      d,
-      d,
-      0,
-      0,
-      768,
-      768,
-    );
-  const map = new T.CanvasTexture(c);
-  map.colorSpace = T.SRGBColorSpace;
-  const root = new T.Group(),
-    scale = Math.min(1.75, 1.5 / r);
-  let geo = cutout
-    ? new T.PlaneGeometry(scale * r, scale)
-    : new T.CircleGeometry(0.423, 64);
-  const image = new T.Mesh(
-    geo,
-    new T.MeshBasicMaterial({ map, side: T.DoubleSide, alphaTest: 0.16 }),
-  );
-  image.castShadow = true;
-  if (!cutout) {
-    const disk = new T.Mesh(
-      new T.CylinderGeometry(0.45, 0.45, 0.23, 64),
-      new T.MeshStandardMaterial({ color: 0xffdfad }),
-    );
-    disk.rotation.x = Math.PI / 2;
-    disk.position.y = 0.055;
-    root.add(disk);
-  }
-  root.add(image);
-  image.position.set(0, cutout ? scale * 0.5 : 0.055, cutout ? 0 : 0.148);
-  return {
-    root,
-    label: cutout ? "全身立绘" : "头像装扮",
-    portrait: !cutout,
-    tick(s) {
-      const view = s.camera.position.clone().sub(s.actor.position);
-      root.rotation.order = "YXZ";
-      root.rotation.y = Math.atan2(view.x, view.z) - s.actor.rotation.y;
-      if (cutout) {
-        root.position.y =
-          (s.moving ? 0.064 * Math.abs(s.cycle) : 0.005) +
-          s.sleep * 0.29 +
-          s.sit * 0.13;
-        root.rotation.z =
-          0.048 * s.cycle + (s.wave > 0 ? 0.09 * Math.sin(s.t * 9) : 0);
-        root.scale.y = 1 - 0.11 * s.sit + 0.012 * Math.sin(s.t * 2);
-        root.rotation.x = -s.sleep * 1.5;
-      } else {
-        root.position.set(
-          0,
-          1.25 + 0.02 * Math.sin(s.t * 2) - s.sleep * 0.86 + s.sit * 0.04,
-          -0.57 * s.sleep,
-        );
-        root.rotation.z = s.head.rotation.z;
-        root.rotation.x = -0.32 - 0.9 * s.sleep;
-      }
-    },
-  };
-}
-
-function release(a) {
+export function release(a) {
   if (!a) return;
   a.root?.removeFromParent();
   a.dispose?.();
@@ -247,7 +167,14 @@ export function residents({ actor, body, head, original, onMessage, plush }) {
     try {
       if (spec?.name && typeof spec.name !== "string")
         throw Error("昵称需为文本");
-      if (!spec || spec.kind === "default") a = { label: "示范机器人" };
+      if (spec?.kind === "sculpt") {
+        spec = {
+          kind: "sculpt",
+          name: spec.name,
+          profile: profile(spec.profile),
+        };
+        a = companion(spec.profile);
+      } else if (!spec || spec.kind === "default") a = { label: "示范机器人" };
       else if (spec.kind === "plush") a = { label: "毛绒装扮", plush: true };
       else {
         let { file, kind = "portrait" } = spec;
@@ -257,10 +184,12 @@ export function residents({ actor, body, head, original, onMessage, plush }) {
           throw Error("不支持这种形象格式");
         if (kind !== "glb" && !/^image\/(png|webp|jpeg)$/.test(file.type))
           throw Error("支持 PNG、WebP 或 JPG");
-        a =
-          kind === "glb"
-            ? await model(file)
-            : await portrait(file, kind === "cutout");
+        if (kind === "glb") a = await model(file);
+        else {
+          const shape = await infer(file, kind === "portrait");
+          spec = { kind: "sculpt", name: spec.name, profile: shape };
+          a = companion(shape);
+        }
       }
       if (n !== serial) {
         release(a);
@@ -269,9 +198,8 @@ export function residents({ actor, body, head, original, onMessage, plush }) {
       release(active);
       active = a;
       obj = spec;
-      for (const node of original)
-        node.visible = !(a.plush || a.root) || !!a.portrait;
-      body.visible = !a.root || !!a.portrait;
+      for (const node of original) node.visible = !(a.plush || a.root);
+      body.visible = !a.root;
       head.visible = !a.root;
       plush(!!a.plush, spec);
       if (a.root) actor.add(a.root);
@@ -304,7 +232,8 @@ export function residents({ actor, body, head, original, onMessage, plush }) {
       const id = serial;
       try {
         let spec = await storage("get");
-        if (id === serial && spec) await apply(spec, false);
+        if (id === serial && spec)
+          await apply(spec, ["cutout", "portrait"].includes(spec.kind));
       } catch {}
     },
   };

@@ -96,3 +96,68 @@ window.roomTest.v2 = async function () {
   if (!coat[0].visible) throw Error("lost previous");
   return "24 light setups, 6 interior cameras, avatar fallback passed";
 };
+
+// Verify geometry, animation attachment and screenshot migration with synthetic input.
+window.roomTest.character = async function () {
+  const c = document.createElement("canvas"),
+    ctx = c.getContext("2d");
+  c.width = 140;
+  c.height = 210;
+  function disc(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (const s of [-1, 1]) {
+    disc(70 + s * 26, 38, 12, 34, "#8855bb");
+    disc(70 + s * 19, 186, 16, 17, "#5a3189");
+  }
+  disc(70, 145, 41, 43, "#318875");
+  disc(70, 84, 54, 49, "#8855bb");
+  disc(70, 88, 39, 32, "#ffe0bf");
+  for (const s of [-1, 1]) disc(70 + s * 15, 88, 5, 6, "#271626");
+  const file = await new Promise((resolve) => c.toBlob(resolve));
+  if (!(await window.MuseRoom.setAppearance({ kind: "cutout", file })))
+    throw Error("photo import");
+  const spec = guest.selected;
+  if (
+    spec.kind !== "sculpt" ||
+    spec.file ||
+    spec.profile.ears !== 3 ||
+    spec.profile.fur !== "#8855bb" ||
+    spec.profile.coat !== "#318875"
+  )
+    throw Error("shape estimate " + JSON.stringify(spec));
+  const model = actor.getObjectByName("Muse · full body");
+  let objects = 0;
+  model.traverse((m) => {
+    if (!m.isMesh) return;
+    if (
+      m.material.map ||
+      m.geometry.type === "PlaneGeometry" ||
+      m.geometry.type === "CircleGeometry"
+    )
+      throw Error("flat avatar");
+    objects++;
+  });
+  if (body.visible || objects < 24) throw Error("incomplete body");
+  const dims = new T.Box3().setFromObject(model).getSize(new T.Vector3());
+  if (!(dims.z > 0.45 && dims.x > 0.55 && dims.y > 1.3)) throw Error("volume");
+  for (let i = 0; i < 6; i++) {
+    this.settle(i);
+    guest.tick({
+      rig: { body, head, eyes, arms, legsBot, book },
+      t: 0,
+      cycle: 0,
+      sleep: i === 4 ? 1 : 0,
+      sit: i === 0 || i === 3 ? 1 : 0,
+    });
+    if (
+      model.children[0].rotation.x !== body.rotation.x ||
+      actor.getObjectByName("Muse · full body") !== model
+    )
+      throw Error("lost rig");
+  }
+  return { objects, profile: spec.profile };
+};

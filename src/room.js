@@ -1,3 +1,5 @@
+import { studio } from "./studio.js";
+import { describe } from "./companion.js";
 import brief from "../SPACE.txt";
 import { rooms, scenery } from "./scenery.js";
 import { indoor } from "./interior.js";
@@ -1666,6 +1668,11 @@ if (pages) {
     $("repo").value = "https://github.com/" + pages[1] + "/" + name;
 }
 async function copyBrief(msg) {
+  if (guest.selected?.kind === "sculpt" && $("includeShape").checked) {
+    msg +=
+      "\n我已经按自己的 Muse 调好了立体造型，请参考这组参数制作完整角色（数值以 50 为中位），和我提供的参考图共同校准。" +
+      describe(guest.selected.profile);
+  }
   $("copyText").value = msg;
   $("copyText").hidden = false;
   $("copyResult").textContent = "可长按选择并复制下方文字。";
@@ -1700,7 +1707,7 @@ $("copyLink").onclick = () => {
   const url =
     "https://github.com/" + m[1] + "/" + repo + "/blob/main/SPACE.txt";
   return copyBrief(
-    "请在我的 Muse Spaces 新建并保存私人 3D 松间公寓，使用你自己的形象和昵称入住。只参考这份文字设计 " +
+    "请在我的 Muse Spaces 新建并保存私人 3D 松间公寓，请根据你当前的真实形象精细建模，保留全身轮廓、五官、材质、衣着和配饰。无参考时先向我要全身图，禁止贴头像或用平面立绘。只参考这份文字设计 " +
       url +
       " ，以" +
       rooms[activeTheme][0] +
@@ -1952,6 +1959,10 @@ const guest = residents({
   plush: wear,
   onMessage: (label, spec, error) => {
     $("avatarInfo").textContent = label;
+    if (!error) {
+      $("shapeChoice").hidden = spec?.kind !== "sculpt";
+      $("includeShape").checked = false;
+    }
     if (error) return;
     $("fur")
       .querySelectorAll("button")
@@ -1961,16 +1972,8 @@ const guest = residents({
     pressed($("robot"), !spec || spec.kind === "default");
     $("logo").style.backgroundImage = "";
     $("logo").innerHTML = icon("logo");
-    if (spec?.kind === "portrait" || spec?.kind === "cutout") {
-      let a = new FileReader();
-      a.onload = () => {
-        if (guest.selected === spec) {
-          $("logo").innerHTML = "";
-          $("logo").style.backgroundImage = 'url("' + a.result + '")';
-        }
-      };
-      a.readAsDataURL(spec.file);
-    }
+    $("sculpt").textContent =
+      spec?.kind === "sculpt" ? "调整全身 3D 形象" : "手动塑形";
     if (spec?.name) {
       prefs.nick = spec.name.slice(0, 12);
       $("nickname").value = prefs.nick;
@@ -1979,6 +1982,7 @@ const guest = residents({
     }
   },
 });
+const matchPhoto = studio(guest);
 const cat = group(scene, 0.145, 0.062, 2.457, -0.27);
 const catHead = group(cat, 0.107, 0.43, 0.066);
 const furCat = 0xe39047;
@@ -2164,7 +2168,7 @@ $("doneAvatar").onclick = () => {
   $("wardrobe").close();
   save();
   switchLook(prefs.theme);
-  say("欢迎回家，我是" + (prefs.nick || "小芽") + "。");
+  say(prefs.nick ? "欢迎回家，我是" + prefs.nick + "。" : "欢迎回家！");
 };
 $("pet").onclick = () => {
   prefs.pet = !prefs.pet;
@@ -2186,7 +2190,10 @@ for (const [key, val] of [
   };
 $("asset").onchange = () => {
   const file = $("asset").files[0];
-  if (file) guest.apply({ kind, file });
+  if (file) {
+    if (kind === "glb") guest.apply({ kind, file });
+    else matchPhoto(file, kind === "portrait");
+  }
 };
 $("robot").onclick = () => guest.apply({ kind: "default" });
 furOptions.forEach((color, i) => {
@@ -2516,6 +2523,7 @@ function frame(ms) {
   if (stay.active) left.visible = back.visible = true;
   seasonal(time, dt);
   guest.tick({
+    rig: { body, head, eyes, arms, legsBot, book },
     actor,
     head,
     camera: lens(),
@@ -2566,6 +2574,6 @@ else
       ? prefs.nick + " 在等你回家。"
       : preset !== "null"
         ? "欢迎回家！"
-        : "点左上角，换成你的 Muse",
+        : "点左上角，塑造你的 Muse",
   );
 requestAnimationFrame(frame);
