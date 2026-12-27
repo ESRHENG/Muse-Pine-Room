@@ -64,3 +64,35 @@ window.roomTest = {
     return pick({ clientX: x, clientY: y })?.label;
   },
 };
+window.roomTest.v2 = async function () {
+  for (let i = 0; i < rooms.length; i++) {
+    prefs.theme = i;
+    for (let light = 1; light <= 4; light++) {
+      this.jump(light);
+      if (activeTheme !== i || slot !== light - 1 || !sky.map)
+        throw Error("invalid theme");
+    }
+  }
+  for (let i = 0; i < 6; i++) {
+    stay.set(i);
+    if (!stay.active || !lens().isPerspectiveCamera) throw Error("camera");
+  }
+  stay.set(-1);
+  if (lens() !== camera) throw Error("reset");
+  this.settle(5);
+  const a = await window.MuseRoom.setAppearance({
+    kind: "plush",
+    color: "#3c3748",
+  });
+  for (let i = 0; i < 54; i++) advance(1 / 60, i / 60);
+  if (!a || !coat[0].visible || eyes[0].scale.y < 0.007) throw Error("coat");
+  if (
+    await window.MuseRoom.setAppearance({
+      kind: "glb",
+      file: new Blob(["test"]),
+    })
+  )
+    throw Error("invalid file");
+  if (!coat[0].visible) throw Error("lost previous");
+  return "24 light setups, 6 interior cameras, avatar fallback passed";
+};

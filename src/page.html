@@ -61,23 +61,135 @@ footer{bottom:max(16px,env(safe-area-inset-bottom))}#tools{flex-direction:row;to
 }
 @media(max-height:560px) and (orientation:landscape){header{top:10px;left:2%;width:96%}.logo,.eyebrow{display:none}h1{font-size:17px}#tools{right:1%;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column}footer{bottom:9px;gap:3px}#dock{padding:4px;width:min(72vw,470px)}#dock button{height:44px;flex:1;flex-direction:row}#dock svg{width:18px}#readout{position:fixed;bottom:calc(100dvh - 139px);left:calc(50% - 48vw);font-size:11px;min-height:27px;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px;border-radius:15px}#timer{border:none;padding:0}aside{gap:6px;flex-direction:column-reverse}#clock{font-size:16px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+
+body{--active:#95512f;--line:#796d5524;--paper:#fffef6e8;--ink:#302d28}
+header{align-items:center;top:max(18px,env(safe-area-inset-top))}
+.brand{text-align:left;min-height:54px;gap:12px;padding:0;max-width:44vw}
+.brand>div+div{min-width:0}
+.brand h1{letter-spacing:1px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.logo{background:var(--active);overflow:hidden;flex-shrink:0;border-radius:50%;background-size:cover;background-position:center}
+.eyebrow{font-size:10px;letter-spacing:1.8px;white-space:nowrap}
+#places{position:fixed;left:2.3%;top:47%;transform:translateY(-50%);display:flex;flex-direction:column;gap:3px;padding:7px;border-radius:25px}
+#places button{padding:6px 7px 7px;gap:5px;flex-direction:column;font-size:12px;position:relative;min-width:76px;font-weight:600;border-radius:18px}
+#places img{width:64px;height:41px;object-fit:cover;border-radius:12px;display:block}
+#places button[aria-pressed=true],#dock button[aria-pressed=true],#settings button[aria-pressed=true],#wardrobe button[aria-pressed=true],#spots button[aria-pressed=true],#tools button[aria-pressed=true],#doneAvatar,#settings #copy{background-color:var(--active);color:#fff}
+#tools{right:2.3%}
+#leftTools{position:fixed;bottom:30px;left:2.3%;display:flex;border-radius:25px;padding:4px;gap:3px}
+#leftTools button{font-size:13px;font-weight:650;white-space:nowrap;border-radius:25px}
+#enter{background:var(--active);color:white}
+#resident svg{width:18px}
+#tools button{border-radius:15px}
+#readout{box-shadow:none}
+#toast{position:fixed;left:50%;top:17%;transform:translate(-50%,-50%);border-radius:20px;padding:10px 17px;background:#211d19d9;color:white;pointer-events:none;width:max-content;max-width:90vw;z-index:2}
+#wardrobe button{background:var(--line);flex:1;font-size:14px;padding:5px}
+#wardrobe #doneAvatar{width:100%;background:var(--active)}
+#wardrobe #dismiss{flex:none}
+#wardrobe input{display:block;min-width:0;width:100%;padding:10px;border:1px solid var(--line);background:transparent;color:inherit;border-radius:12px;font-size:16px;margin:6px 0 14px}
+#wardrobe label{width:48%;font-size:12px}
+#wardrobe section b{margin-bottom:10px}
+#fur button{border-radius:50%;flex:none;width:44px;height:44px;border:3px solid var(--paper);outline:1px solid var(--line)}
+#fur button[aria-pressed=true]{outline:2px solid var(--ink)}
+#settings input[type=range]{accent-color:var(--active);vertical-align:middle;padding:0;border:none;width:120px;margin:0 9px}
+#settings label{font-size:12px}
+#spots,#joy{display:none}
+.inside #places,.inside footer #dock,.inside #leftTools,.inside #tools button[title="跟随角色"]{display:none}
+.inside #spots{position:fixed;display:flex;bottom:max(24px,env(safe-area-inset-bottom));border-radius:25px;padding:5px;left:50%;transform:translateX(-50%);white-space:nowrap}
+#spots button{font-size:13px;min-width:42px}
+.inside #joy{display:grid;place-items:center;width:96px;height:96px;position:fixed;bottom:42px;left:5%;border-radius:50%;border:1px solid #ffffff88;background:#3333;touch-action:none}
+#joy i{width:44px;height:44px;border-radius:50%;background:#fff9e9ca;box-shadow:0 4px 9px #20150f35}
+.inside footer{bottom:96px;pointer-events:none}
+.inside header{background:linear-gradient(#130f19aa,transparent);top:0;left:0;width:100%;padding:20px 3% 36px;color:white}
+.inside .eyebrow,.inside #date{color:#fffa}
+.inside #weather{color:var(--ink)}
+.quiet :is(header,footer,#places,#leftTools,#tools,#spots,#joy,#tip,#bubble){display:none!important}
+#unhide{position:fixed;bottom:max(20px,env(safe-area-inset-bottom));right:15px;font-size:12px;opacity:.55}
+#unhide:hover{opacity:1}
+@media(max-width:1100px),(max-height:680px){#places{left:12px}#places button{min-width:60px;font-size:11px;padding:5px}#places img{width:49px;height:33px}#leftTools{flex-direction:column;bottom:14px;left:12px}#leftTools button{padding:0 9px}}
+@media(max-width:850px),(max-height:620px){
+header{align-items:flex-start}aside{flex-direction:column-reverse;align-items:end;gap:7px}
+#places{left:50%;transform:translateX(-50%);top:85px;flex-direction:row;gap:3px;padding:5px;max-width:97vw;border-radius:21px}
+#places button{min-width:42px;width:min(14.65vw,67px);gap:4px;padding:4px 2px 5px;border-radius:16px;font-size:11px}
+#places img{width:88%;height:29px}
+#tools{top:auto;bottom:calc(145px + max(0px, env(safe-area-inset-bottom) - 16px));right:3%;transform:none;flex-direction:row;padding:2px}
+#leftTools{left:3%;flex-direction:row;bottom:calc(145px + max(0px, env(safe-area-inset-bottom) - 16px));padding:2px}
+#leftTools button{font-size:12px;min-width:44px}
+#resident{font-size:0!important;gap:0}
+#tools button{min-width:40px}
+#weather{position:absolute;top:0;right:92px;font-size:11px;padding:0 10px}
+#clock{font-size:19px}.brand{min-height:42px}.eyebrow{letter-spacing:1px;font-size:9px}
+.inside #spots{bottom:max(16px,env(safe-area-inset-bottom));max-width:97vw}
+.inside #spots button{padding:0 6px;font-size:12px}
+.inside #joy{bottom:106px;width:84px;height:84px}
+.inside #tools{bottom:109px;flex-wrap:wrap}
+.inside footer{bottom:80px}
+}
+@media(max-width:560px) and (orientation:portrait){
+#weather{position:relative;right:auto;background:none;box-shadow:none;min-height:28px;padding:0;font-size:11px;backdrop-filter:none}
+#weather svg{width:15px}
+.inside #weather{color:white}
+#places{top:calc(103px + max(0px,env(safe-area-inset-top) - 18px))}
+#tools button{min-width:clamp(34px,10vw,44px)}
+#leftTools button{padding:0 6px}
+#enter svg{display:none}
+#caption{max-width:33vw;overflow:hidden}
+}
+@media(max-height:725px) and (orientation:portrait){
+#places{top:85px}#places img{height:21px}
+#tools,#leftTools{bottom:123px}
+footer{gap:4px;bottom:10px}#dock button{height:49px}
+}
+@media(max-height:620px) and (orientation:landscape){
+#places{left:9px;top:50%;transform:translateY(-50%);flex-direction:column}
+#places img,.brand .eyebrow,.inside footer,aside #weather{display:none}
+#places button{min-height:36px;height:10vh;max-height:46px}
+#tools,.inside #tools{flex-direction:column;bottom:auto;top:50%;transform:translateY(-50%);right:6px}
+#tools button{min-height:36px}
+#leftTools{left:8px;bottom:12px}
+#resident{display:none}
+#dock{width:60vw}#readout{display:none}
+.inside #spots{bottom:7px}.inside #joy{left:2%;bottom:16px}
+}
+
+body.dark{--bg:#222639!important;--glow:#6a5b69!important}
+#weather{transition:none}
+@media(min-width:561px){body.dark #weather{background:#292d41;color:#fbf2eb}body:not(.dark) #weather{background:#fffaf2;color:#352a23}}
 </style>
 </head>
 <body>
 <canvas id="view" aria-label="松间公寓三维场景，拖动旋转，双指或滚轮缩放"></canvas>
-<header><div class="brand"><div class="logo" id="logo"></div><div><h1>松间公寓</h1><div class="eyebrow">MUSE ROOM · 01</div></div></div>
+<header><button id="brand" class="brand" title="我的 Muse"><div class="logo" id="logo"></div><div><h1 id="homeName">松间公寓</h1><div class="eyebrow" id="caption"></div></div></button>
 <aside><button class="glass" id="weather"></button><div id="clock"><span id="time"></span><span id="date"></span></div></aside></header>
 <div id="tools" class="glass"></div>
+<nav id="places" class="glass" aria-label="选择房间"></nav>
+<div id="leftTools" class="glass"><button id="resident">我的 Muse</button><button id="enter">走进房间</button></div>
+<div id="joy" aria-label="拖动摇杆移动"><i></i></div><div id="spots" class="glass"></div>
+<button id="unhide" hidden class="glass">显示界面</button>
+<div id="toast" hidden role="status"></div>
+<dialog id="wardrobe">
+<div class="row"><h2>我的 Muse</h2><button id="dismiss" class="glass" aria-label="关闭装扮">✕</button></div>
+<p>优先使用 Muse 提供的形象。没有接入时，可以选取自己的 Muse 图片或模型。</p>
+<div class="row"><label>公寓名称<input id="nameHome" maxlength="12" placeholder="松间公寓"></label><label>伙伴昵称<input id="nickname" maxlength="12" placeholder="小芽"></label></div>
+<section><b>形象来源</b><p id="avatarInfo" role="status">当前为示范角色</p>
+<div class="row"><button id="face">头像</button><button id="sprite">全身立绘</button><button id="model">3D 模型</button></div>
+<input id="asset" type="file" hidden>
+<p>头像使用居中裁剪的圆形头饰，全身立绘建议用透明 PNG。GLB 需内嵌纹理，推荐正面朝 +Z。文件上限 12 MB，保存在本机。</p>
+</section>
+<section><b>毛绒伙伴</b><div class="row" id="fur"></div><p>选择毛色或使用示范机器人。切换后会替换当前形象。</p>
+<div class="row"><button id="robot">示范机器人</button><button id="pet">猫咪陪伴</button></div></section>
+<button id="doneAvatar">完成入住</button>
+</dialog>
 <footer><div id="readout" class="glass"><span id="source"></span><span id="state" aria-live="polite"></span><span id="timer"></span></div>
 <div id="dock" class="glass"></div></footer>
 <div id="bubble" hidden role="status"></div><div id="tip" hidden></div>
 <dialog id="settings">
 <div class="row"><h2>房间设置</h2><button id="close" aria-label="关闭">✕</button></div>
+<section><b>房间氛围</b><div class="row" id="moods"></div><p id="skyInfo"></p>
+<div class="row"><button id="noise">环境声</button><label>音量 <input type="range" min="0" max="100" id="volume" aria-label="音量"></label></div><p>切换房间时，环境声会随风景变化。手选雨雪为视觉模拟。</p></section>
 <section><b>谁来决定下一步</b><div class="row"><button id="auto">自然作息</button><button id="demo">循环演示</button><button id="live">任务联动</button></div>
 <p id="connection"></p><p>点下方动作可手动接管。工作计时只统计本页可见、角色在工位工作的时间，每天归零。</p></section>
 <section><b>窗外光线</b><div class="row" id="light"></div><p>跟随设备时间，或预览一天里的四种光线。</p></section>
 <section><b>房间互动</b><div class="row"><button id="lamp">台灯</button><button id="curtain">窗帘</button><button id="music">黑胶</button><button id="quality">省电</button></div>
-<p>拖动旋转，滚轮或双指缩放。点小家伙打招呼，点家具让它换个地方。点黑胶播放或暂停轻音乐，入睡或离开页面时暂停。</p></section>
+<p>拖动旋转，滚轮或双指缩放。走进房间后可用摇杆或 WASD 移动，拖动画面环顾。点小家伙打招呼，点家具让它换个地方。点黑胶播放或暂停轻音乐，入睡或离开页面时暂停。</p></section>
 <section><b>天气</b><div class="row"><button id="locate">允许定位并查询</button><button id="clear">关闭天气</button></div>
 <p id="forecast"></p><p>仅在点击后申请定位，将约 0.1° 精度坐标发给 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>，本次打开期间每 30 分钟更新。关闭后清除坐标。</p></section>
 <section><b>把房间发给 Muse</b>
@@ -88,5 +200,6 @@ footer{bottom:max(16px,env(safe-area-inset-bottom))}#tools{flex-direction:row;to
 <p id="storage"></p>
 </dialog>
 <div id="failure" class="glass" hidden></div>
+<script type="application/json" id="muse-appearance">null</script>
 <script>/*BUNDLE*/</script>
 </body></html>
