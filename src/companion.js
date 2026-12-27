@@ -1,6 +1,8 @@
+import { classic } from "./classic.js";
 import * as T from "three";
 
 export const choices = {
+  shape: ["分体造型", "原生连体"],
   ears: ["无耳", "圆耳", "尖耳", "长耳", "垂耳"],
   hair: ["自然", "翘毛", "刘海", "双髻", "叶芽"],
   extra: ["无配饰", "耳机", "眼镜", "蝴蝶结", "小皇冠"],
@@ -25,7 +27,30 @@ export const measurements = {
   size: "眼睛大小",
   tuft: "绒毛",
 };
+export const originalMuse = {
+  shape: 1,
+  fur: "#e5d6be",
+  feet: "#e5d6be",
+  face: "#ffebc9",
+  eyes: "#160f0d",
+  coat: "#8c7063",
+  trim: "#c47e59",
+  ears: 0,
+  hair: 0,
+  extra: 0,
+  outfit: 0,
+  tail: 0,
+  mouth: 0,
+  width: 50,
+  round: 50,
+  build: 50,
+  height: 50,
+  gap: 50,
+  size: 50,
+  tuft: 66,
+};
 const demo = {
+  shape: 0,
   fur: "#96bdb4",
   face: "#ffe2b5",
   eyes: "#342036",
@@ -47,7 +72,7 @@ const demo = {
   tuft: 50,
 };
 export function profile(data = {}) {
-  const p = { ...demo };
+  const p = { ...(data.shape === 1 ? originalMuse : demo) };
   for (const k in colors) if (/^#[0-9a-f]{6}$/i.test(data[k])) p[k] = data[k];
   for (const k in choices)
     if (Number.isInteger(data[k]) && choices[k][data[k]]) p[k] = data[k];
@@ -214,6 +239,20 @@ export function companion(data) {
     }
     return base;
   }
+  if (p.shape === 1)
+    return classic({
+      root,
+      p,
+      node,
+      mesh,
+      oval,
+      line,
+      halo,
+      decor,
+      eyeMat,
+      shine,
+      rand,
+    });
   const W = 0.355 + p.width * 0.00146,
     H = 0.335 + p.height * 0.00093,
     D = W * 0.89;
@@ -283,104 +322,107 @@ export function companion(data) {
     oval(plate, p.trim, 0, -0.079, 0.156, 0.062, 0.027, 0.057);
   }
   const earNodes = [];
-  for (const s of [-1, 1]) {
-    let ear = node(center, s * W * 0.642, H * 0.74, -0.036);
-    earNodes.push(ear);
-    if (p.ears === 1) {
-      soft(ear, p.fur, 0, 0, 0, 0.145, 0.147, 0.099, 0, 0.76);
-      oval(ear, p.face, 0, 0.009, 0.072, 0.096, 0.093, 0.033);
-    } else if (p.ears === 2) {
-      ear.rotation.z = -s * 0.36;
-      soft(ear, p.fur, 0, 0.035, 0, 0.121, 0.196, 0.099, 0.47, 0.73);
-      oval(ear, p.trim, 0, 0.079, 0.073, 0.065, 0.102, 0.023);
-    } else if (p.ears === 3) {
-      ear.rotation.z = -s * 0.19;
-      soft(ear, p.fur, 0, 0.183, 0, 0.109, 0.29, 0.083, -0.04, 0.76);
-      oval(ear, p.face, 0, 0.202, 0.065, 0.057, 0.207, 0.028);
-    } else if (p.ears === 4) {
-      ear.position.set(s * W * 0.846, H * 0.51, 0.035);
-      ear.rotation.z = s * 0.24;
-      soft(ear, p.fur, 0, -0.195, 0, 0.129, 0.285, 0.129, 0.18, 0.74);
+  decor(center, W, H, earNodes);
+  function decor(center, W, H, earNodes) {
+    for (const s of [-1, 1]) {
+      let ear = node(center, s * W * 0.642, H * 0.74, -0.036);
+      earNodes.push(ear);
+      if (p.ears === 1) {
+        soft(ear, p.fur, 0, 0, 0, 0.145, 0.147, 0.099, 0, 0.76);
+        oval(ear, p.face, 0, 0.009, 0.072, 0.096, 0.093, 0.033);
+      } else if (p.ears === 2) {
+        ear.rotation.z = -s * 0.36;
+        soft(ear, p.fur, 0, 0.035, 0, 0.121, 0.196, 0.099, 0.47, 0.73);
+        oval(ear, p.trim, 0, 0.079, 0.073, 0.065, 0.102, 0.023);
+      } else if (p.ears === 3) {
+        ear.rotation.z = -s * 0.19;
+        soft(ear, p.fur, 0, 0.183, 0, 0.109, 0.29, 0.083, -0.04, 0.76);
+        oval(ear, p.face, 0, 0.202, 0.065, 0.057, 0.207, 0.028);
+      } else if (p.ears === 4) {
+        ear.position.set(s * W * 0.846, H * 0.51, 0.035);
+        ear.rotation.z = s * 0.24;
+        soft(ear, p.fur, 0, -0.195, 0, 0.129, 0.285, 0.129, 0.18, 0.74);
+      }
+      if (p.extra === 1) {
+        const part = node(center, s * W, 0.002, 0);
+        part.rotation.y = (s * Math.PI) / 2;
+        oval(part, dark, 0, 0, 0, 0.17, 0.183, 0.079);
+        oval(part, p.trim, 0, 0, 0.054, 0.141, 0.149, 0.06);
+        oval(part, dark, 0, 0, 0.1, 0.101, 0.111, 0.022);
+        halo(part, p.trim, 0, 0, 0.121, 0.044, 0.008);
+      }
+      if (p.hair === 3)
+        soft(
+          center,
+          p.trim,
+          s * W * 0.79,
+          H * 0.61,
+          -0.18,
+          0.175,
+          0.18,
+          0.165,
+          0,
+          0.74,
+        );
     }
-    if (p.extra === 1) {
-      const part = node(center, s * W, 0.002, 0);
-      part.rotation.y = (s * Math.PI) / 2;
-      oval(part, dark, 0, 0, 0, 0.17, 0.183, 0.079);
-      oval(part, p.trim, 0, 0, 0.054, 0.141, 0.149, 0.06);
-      oval(part, dark, 0, 0, 0.1, 0.101, 0.111, 0.022);
-      halo(part, p.trim, 0, 0, 0.121, 0.044, 0.008);
-    }
-    if (p.hair === 3)
-      soft(
+    if (p.extra === 1)
+      line(
         center,
-        p.trim,
-        s * W * 0.79,
-        H * 0.61,
-        -0.18,
-        0.175,
-        0.18,
-        0.165,
-        0,
-        0.74,
+        dark,
+        0.03,
+        Array.from({ length: 15 }, (_, i) => [
+          (W + 0.028) * Math.cos((i * Math.PI) / 14),
+          (H + 0.038) * Math.sin((i * Math.PI) / 14),
+          0,
+        ]),
       );
-  }
-  if (p.extra === 1)
-    line(
-      center,
-      dark,
-      0.03,
-      Array.from({ length: 15 }, (_, i) => [
-        (W + 0.028) * Math.cos((i * Math.PI) / 14),
-        (H + 0.038) * Math.sin((i * Math.PI) / 14),
-        0,
-      ]),
-    );
-  if (p.hair === 1 || p.hair === 4)
-    for (const s of [-1, 1])
-      oval(
-        center,
-        p.hair === 4 ? "#79b363" : p.fur,
-        s * 0.055,
-        H + 0.029,
-        0,
-        0.059,
-        0.116,
-        0.05,
-      ).rotation.z = -s * 0.76;
-  if (p.hair === 2)
-    for (let i = -2; i <= 2; i++)
-      oval(
-        center,
+    if (p.hair === 1 || p.hair === 4)
+      for (const s of [-1, 1])
+        oval(
+          center,
+          p.hair === 4 ? "#79b363" : p.fur,
+          s * 0.055,
+          H + 0.029,
+          0,
+          0.059,
+          0.116,
+          0.05,
+        ).rotation.z = -s * 0.76;
+    if (p.hair === 2)
+      for (let i = -2; i <= 2; i++)
+        oval(
+          center,
+          p.trim,
+          i * 0.098,
+          H * 0.69 + 0.018 * Math.sin(i * 2),
+          W * 0.89 * (0.7 - 0.073 * i * i),
+          0.085,
+          0.115,
+          0.098,
+        ).rotation.z = -0.45;
+    if (p.extra === 3) {
+      const bow = node(center, W * 0.585, H * 0.746, W * 0.89 * 0.66);
+      bow.rotation.z = -0.36;
+      for (const s of [-1, 1])
+        oval(bow, p.trim, s * 0.073, 0, 0, 0.092, 0.077, 0.039);
+      oval(bow, milk, 0, 0, 0.029, 0.039);
+    }
+    if (p.extra === 4) {
+      const crown = node(center, 0, H - 0.02, 0);
+      mesh(
+        crown,
+        new T.CylinderGeometry(0.132, 0.112, 0.097, 32),
         p.trim,
-        i * 0.098,
-        H * 0.69 + 0.018 * Math.sin(i * 2),
-        D * (0.7 - 0.073 * i * i),
-        0.085,
-        0.115,
-        0.098,
-      ).rotation.z = -0.45;
-  if (p.extra === 3) {
-    const bow = node(center, W * 0.585, H * 0.746, D * 0.66);
-    bow.rotation.z = -0.36;
-    for (const s of [-1, 1])
-      oval(bow, p.trim, s * 0.073, 0, 0, 0.092, 0.077, 0.039);
-    oval(bow, milk, 0, 0, 0.029, 0.039);
-  }
-  if (p.extra === 4) {
-    const crown = node(center, 0, H - 0.02, 0);
-    mesh(
-      crown,
-      new T.CylinderGeometry(0.132, 0.112, 0.097, 32),
-      p.trim,
-      0,
-      0.039,
-      0,
-    );
-    for (let i = 0; i < 6; i++) {
-      let x = 0.115 * Math.cos(i * 1.047),
-        z = 0.115 * Math.sin(i * 1.047);
-      mesh(crown, new T.ConeGeometry(0.067, 0.098, 8), p.trim, x, 0.124, z);
-      oval(crown, milk, x, 0.17, z, 0.018);
+        0,
+        0.039,
+        0,
+      );
+      for (let i = 0; i < 6; i++) {
+        let x = 0.115 * Math.cos(i * 1.047),
+          z = 0.115 * Math.sin(i * 1.047);
+        mesh(crown, new T.ConeGeometry(0.067, 0.098, 8), p.trim, x, 0.124, z);
+        oval(crown, milk, x, 0.17, z, 0.018);
+      }
     }
   }
   const clothed = p.outfit > 1;

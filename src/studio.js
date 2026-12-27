@@ -4,6 +4,7 @@ import {
   measurements,
   colors,
   profile,
+  originalMuse,
   companion,
 } from "./companion.js";
 import { release } from "./resident.js";
@@ -32,7 +33,18 @@ export function studio(guest) {
     if (!renderer)
       renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true });
     const ratio = canvas.clientWidth / Math.max(canvas.clientHeight, 1);
-    cam.top = Math.max(1.23, 0.83 / Math.max(0.1, ratio));
+    cam.top = Math.max(
+      draft.shape === 1 && !draft.ears && !draft.hair && !draft.extra
+        ? 1.04
+        : 1.23,
+      0.83 / Math.max(0.1, ratio),
+    );
+    const center =
+      draft.shape === 1 && !draft.ears && !draft.hair && !draft.extra
+        ? 0.84
+        : 1.01;
+    cam.position.y = center;
+    cam.lookAt(0, center, 0);
     cam.bottom = -cam.top;
     cam.left = -cam.top * ratio;
     cam.right = -cam.left;
@@ -59,6 +71,7 @@ export function studio(guest) {
       label.textContent =
         type === "select"
           ? {
+              shape: "体型",
               ears: "耳形",
               hair: "发型",
               outfit: "衣着",
@@ -90,13 +103,15 @@ export function studio(guest) {
     if (file) source.src = URL.createObjectURL(file);
 
     draft = profile(p);
-    angle = -0.21;
+    angle = draft.shape === 1 ? 0 : -0.21;
     $("match").textContent = status;
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
     $("adjustments").scrollTop = 0;
     refresh();
   }
+  $("originalMuse").onclick = () =>
+    open(originalMuse, "原始米白绒团 · 左右拖动查看侧面，也可自定义装扮。");
   $("sculpt").onclick = () =>
     open(guest.selected?.profile, "左右拖动看全身，按你的 Muse 特征调整。");
   $("cancelShape").onclick = () => dialog.close();

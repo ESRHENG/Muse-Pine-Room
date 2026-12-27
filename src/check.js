@@ -161,3 +161,50 @@ window.roomTest.character = async function () {
   }
   return { objects, profile: spec.profile };
 };
+
+// Test the unmodified first visit before exercising the other residents.
+window.roomTest.classic = function () {
+  const model = actor.getObjectByName("Muse · full body");
+  if (!model || guest.selected?.profile?.shape !== 1 || body.visible)
+    throw Error("initial resident");
+  const surfaces = [];
+  model.traverse((o) => {
+    if (o.isSkinnedMesh) surfaces.push(o);
+    if (o.isMesh && (o.material.map || o.geometry.type === "PlaneGeometry"))
+      throw Error("avatar texture");
+  });
+  if (
+    surfaces.length !== 2 ||
+    surfaces[0].skeleton !== surfaces[1].skeleton ||
+    surfaces[0].skeleton.bones.length !== 2
+  )
+    throw Error("skin");
+  const fur = surfaces[1].geometry;
+  for (let i = 0; i < 6; i++) {
+    this.settle(i);
+    guest.tick({
+      rig: { body, head, eyes, arms, legsBot, book },
+      t: 1,
+      cycle: 0,
+      sleep: i === 4 ? 1 : 0,
+      sit: i === 0 || i === 3 ? 1 : 0,
+      current: i,
+      pose: 1,
+      low: i === 1,
+      close: true,
+    });
+    model.updateWorldMatrix(true, true);
+    model.traverse((o) => {
+      if (!o.matrixWorld.elements.every(Number.isFinite))
+        throw Error("non-finite pose");
+    });
+    if (fur.drawRange.count < fur.index.count !== (i === 1))
+      throw Error("detail level");
+    if (model.children[0].rotation.x !== body.rotation.x) throw Error("pose");
+  }
+  return {
+    poses: 6,
+    bodyVertices: surfaces[0].geometry.attributes.position.count,
+    torsoFibers: fur.index.count / 6,
+  };
+};

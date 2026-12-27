@@ -206,10 +206,7 @@ export function residents({ actor, body, head, original, onMessage, plush }) {
       onMessage(a.label, spec);
       if (persist)
         try {
-          await storage(
-            !spec || spec.kind === "default" ? "delete" : "put",
-            spec,
-          );
+          await storage(!spec ? "delete" : "put", spec);
         } catch {
           if (n === serial) onMessage(a.label + " · 仅本次生效", spec);
         }

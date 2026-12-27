@@ -148,7 +148,16 @@ export async function infer(file, bust = false) {
     bw = span(0.684),
     ratio = W / H;
   const contrast = dist(coat, shell) > 56;
+  const seamless =
+    !bust &&
+    ears === 0 &&
+    ratio > 0.66 &&
+    ratio < 1.05 &&
+    hw * ratio > 0.42 &&
+    hw * ratio < 0.67 &&
+    span(0.41) > hw * 0.84;
   return profile({
+    shape: seamless ? 1 : 0,
     fur: color(shell),
     face: color(face),
     eyes: color(eyes),
@@ -169,8 +178,16 @@ export async function infer(file, bust = false) {
           : 0,
     width: bust ? 50 : 52 + 125 * (hw * ratio - 0.56),
     round: dist(face, shell) < 16 ? 67 : 47,
-    build: bust ? 48 : 50 + 155 * (ratio * bw - 0.475),
-    height: bust ? 49 : 52 + 110 * (0.61 - ratio),
+    build: seamless
+      ? 50 + 110 * (ratio - 0.85)
+      : bust
+        ? 48
+        : 50 + 155 * (ratio * bw - 0.475),
+    height: seamless
+      ? 50 + 75 * (0.85 - ratio)
+      : bust
+        ? 49
+        : 52 + 110 * (0.61 - ratio),
     gap: both
       ? 54 +
         (mid(sides[1].map((a) => a.x)) - mid(sides[0].map((a) => a.x)) - 0.29) *

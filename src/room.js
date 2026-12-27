@@ -1,5 +1,5 @@
 import { studio } from "./studio.js";
-import { describe } from "./companion.js";
+import { describe, originalMuse } from "./companion.js";
 import brief from "../SPACE.txt";
 import { rooms, scenery } from "./scenery.js";
 import { indoor } from "./interior.js";
@@ -1670,7 +1670,9 @@ if (pages) {
 async function copyBrief(msg) {
   if (guest.selected?.kind === "sculpt" && $("includeShape").checked) {
     msg +=
-      "\n我已经按自己的 Muse 调好了立体造型，请参考这组参数制作完整角色（数值以 50 为中位），和我提供的参考图共同校准。" +
+      (guest.selected.profile.shape === 1
+        ? "\n我选择原始米白绒团作为连体造型基础，细节以我附上的参数为准（数值以 50 为中位）。"
+        : "\n我已经按自己的 Muse 调好了立体造型，请参考这组参数制作完整角色（数值以 50 为中位），和我提供的参考图共同校准。") +
       describe(guest.selected.profile);
   }
   $("copyText").value = msg;
@@ -1969,6 +1971,7 @@ const guest = residents({
       .forEach((b, i) =>
         pressed(b, spec?.kind === "plush" && spec.color === furOptions[i]),
       );
+    pressed($("originalMuse"), spec?.profile?.shape === 1);
     pressed($("robot"), !spec || spec.kind === "default");
     $("logo").style.backgroundImage = "";
     $("logo").innerHTML = icon("logo");
@@ -2322,6 +2325,7 @@ async function arrive() {
     toast("未能载入 Muse 形象，请点左上角重选");
     $("avatarInfo").textContent = "未能读取宿主形象，请重新选择。";
   }
+  await guest.apply({ kind: "sculpt", profile: originalMuse }, false);
   await guest.restore();
 }
 arrive();
@@ -2523,6 +2527,9 @@ function frame(ms) {
   if (stay.active) left.visible = back.visible = true;
   seasonal(time, dt);
   guest.tick({
+    low: prefs.low,
+    close: stay.active || camera.zoom > 1.35,
+    pose,
     rig: { body, head, eyes, arms, legsBot, book },
     actor,
     head,
