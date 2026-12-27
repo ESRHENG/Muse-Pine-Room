@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>松间公寓 · Muse Room</title>
+<style>
+*{box-sizing:border-box}
+body{--ink:#47382c;--paper:#fffcf2ee;--line:#71594321;--mute:#826f60;--accent:#b54a23;--bg:#ecdac2;--glow:#fff9e9;color:var(--ink);margin:0;background:radial-gradient(ellipse at 50% 42%,var(--glow),var(--bg) 78%);font:14px/1.4 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden;height:100vh;height:100dvh;user-select:none}
+body.dark{--ink:#fff3df;--paper:#26293bf5;--line:#faf0df30;--mute:#c6bec2;--accent:#ffb16e;--bg:#242539;--glow:#665064}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:0;cursor:grab}
+button,select{font:inherit;border:none;color:inherit;cursor:pointer;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:18px;min-height:44px;min-width:44px;padding:0 12px;transition:background .15s,transform .2s}
+button:active{transform:scale(.95)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent)}
+@media(hover:hover){button:hover{background:var(--line)}}
+svg{display:block;width:21px;height:21px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{position:fixed;display:flex;align-items:flex-start;justify-content:space-between;top:max(env(safe-area-inset-top),26px);left:3%;width:94%;pointer-events:none}
+header button,header .brand{pointer-events:auto}
+.brand{display:flex;gap:13px;align-items:center}
+.logo{background:#c5562e;color:#fff6dc;border-radius:18px;width:50px;height:50px;display:grid;place-items:center;box-shadow:inset 0 -4px #7f381f2b}
+.logo svg{width:31px;height:31px;stroke-width:1.5}
+h1{font-size:24px;letter-spacing:2px;line-height:1.3;margin:0 0 3px}
+.eyebrow{font-size:10px;letter-spacing:2.8px;font-weight:700;color:var(--mute)}
+aside{display:flex;align-items:center;gap:20px}
+#clock{text-align:right;font-size:23px;font-weight:600;line-height:1.25;font-variant-numeric:tabular-nums}
+#date{font-size:12px;display:block;color:var(--mute);font-weight:500;margin-top:3px}
+.glass{background:var(--paper);box-shadow:0 5px 18px #572c0e0c,0 14px 42px #4121000a,inset 0 0 0 1px var(--line);backdrop-filter:blur(16px)}
+#weather{border-radius:23px;padding:0 15px;font-size:13px}
+footer{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;width:max-content;max-width:98%}
+#readout{display:flex;align-items:center;gap:12px;padding:3px 14px;min-height:34px;border-radius:26px;font-size:13px;white-space:nowrap}
+#source{font-size:12px;color:var(--mute)}
+#state{font-weight:650}#state:before{content:'';display:inline-block;background:#75a06c;width:8px;height:8px;border-radius:50%;margin-right:6px}
+#timer{font-variant-numeric:tabular-nums;border-left:1px solid var(--line);padding-left:12px}
+#dock{padding:7px;display:flex;align-items:center;gap:4px;border-radius:26px}
+#dock button{flex-direction:column;gap:4px;height:61px;width:70px;font-size:12px;padding:0;font-weight:550}
+#dock button[aria-pressed=true],#settings button[aria-pressed=true]{background:#c6552b;color:#fff}
+#dock svg{height:23px;width:23px}
+#tools{position:fixed;top:50%;transform:translateY(-50%);right:3%;padding:5px;display:flex;flex-direction:column;border-radius:26px}
+#tools button{padding:0;border-radius:50%}
+#bubble,#tip{position:fixed;pointer-events:none;padding:10px 16px;border-radius:18px;background:var(--paper);box-shadow:0 8px 20px #4326031c;transform:translate(-50%,-100%);white-space:nowrap;font-size:13px}
+#bubble:after{content:'';position:absolute;left:50%;bottom:-7px;border:8px solid transparent;border-bottom:none;border-top-color:var(--paper);transform:translateX(-50%)}
+#tip{padding:6px 12px;font-size:12px}
+dialog{background:var(--paper);color:var(--ink);backdrop-filter:blur(20px);border:none;border-radius:25px;padding:20px 24px;width:min(414px,94vw);max-height:92dvh;box-shadow:0 18px 90px #20120333}
+dialog::backdrop{background:#23132140}
+h2{margin:0;font-size:20px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:4px}
+section{padding:12px 0;border-top:1px solid var(--line)}
+section b{display:block;margin:0 0 7px}
+#settings button,select{border-radius:14px;background:var(--line);flex:1;padding:0 6px;min-height:44px}
+#close{max-width:44px}
+#settings input,#settings textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;background:transparent;font:inherit;color:inherit;user-select:text;margin-bottom:9px}
+#settings textarea{height:104px}#settings #copy{width:100%;background:#b34c28;color:#fff}
+p{font-size:12px;color:var(--mute);line-height:1.6;margin:7px 0}
+a{color:inherit} [hidden]{display:none!important}
+#failure{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);width:min(360px,88%);padding:26px;border-radius:22px;z-index:5}
+@media(max-width:740px){
+header{top:max(env(safe-area-inset-top),18px);left:4%;width:92%}.brand{gap:8px}h1{font-size:19px}.eyebrow{letter-spacing:2px;font-size:8px}.logo{height:40px;width:40px;border-radius:14px}.logo svg{height:26px;width:26px}aside{flex-direction:column-reverse;gap:6px;align-items:flex-end}#clock{font-size:19px}#weather{min-height:44px;font-size:12px;padding:0 10px}
+#dock{width:min(96vw,440px);gap:2px;padding:5px;border-radius:22px}#dock button{flex:1;min-width:0;height:57px;border-radius:17px}#dock svg{width:21px;height:21px}
+footer{bottom:max(16px,env(safe-area-inset-bottom))}#tools{flex-direction:row;top:auto;bottom:calc(142px + max(0px,env(safe-area-inset-bottom) - 16px));right:4%;transform:none;padding:2px}
+#readout{gap:8px;font-size:12px;padding:2px 10px}#timer{padding-left:8px}
+}
+@media(max-height:560px) and (orientation:landscape){header{top:10px;left:2%;width:96%}.logo,.eyebrow{display:none}h1{font-size:17px}#tools{right:1%;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column}footer{bottom:9px;gap:3px}#dock{padding:4px;width:min(72vw,470px)}#dock button{height:44px;flex:1;flex-direction:row}#dock svg{width:18px}#readout{position:fixed;bottom:calc(100dvh - 139px);left:calc(50% - 48vw);font-size:11px;min-height:27px;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px;border-radius:15px}#timer{border:none;padding:0}aside{gap:6px;flex-direction:column-reverse}#clock{font-size:16px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="松间公寓三维场景，拖动旋转，双指或滚轮缩放"></canvas>
+<header><div class="brand"><div class="logo" id="logo"></div><div><h1>松间公寓</h1><div class="eyebrow">MUSE ROOM · 01</div></div></div>
+<aside><button class="glass" id="weather"></button><div id="clock"><span id="time"></span><span id="date"></span></div></aside></header>
+<div id="tools" class="glass"></div>
+<footer><div id="readout" class="glass"><span id="source"></span><span id="state" aria-live="polite"></span><span id="timer"></span></div>
+<div id="dock" class="glass"></div></footer>
+<div id="bubble" hidden role="status"></div><div id="tip" hidden></div>
+<dialog id="settings">
+<div class="row"><h2>房间设置</h2><button id="close" aria-label="关闭">✕</button></div>
+<section><b>谁来决定下一步</b><div class="row"><button id="auto">自然作息</button><button id="demo">循环演示</button><button id="live">任务联动</button></div>
+<p id="connection"></p><p>点下方动作可手动接管。工作计时只统计本页可见、角色在工位工作的时间，每天归零。</p></section>
+<section><b>窗外光线</b><div class="row" id="light"></div><p>跟随设备时间，或预览一天里的四种光线。</p></section>
+<section><b>房间互动</b><div class="row"><button id="lamp">台灯</button><button id="curtain">窗帘</button><button id="music">黑胶</button><button id="quality">省电</button></div>
+<p>拖动旋转，滚轮或双指缩放。点小家伙打招呼，点家具让它换个地方。点黑胶播放或暂停轻音乐，入睡或离开页面时暂停。</p></section>
+<section><b>天气</b><div class="row"><button id="locate">允许定位并查询</button><button id="clear">关闭天气</button></div>
+<p id="forecast"></p><p>仅在点击后申请定位，将约 0.1° 精度坐标发给 <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>，本次打开期间每 30 分钟更新。关闭后清除坐标。</p></section>
+<section><b>把房间发给 Muse</b>
+<p>填入公开仓库主页，可复制带链接的启动语。留空时请把本 HTML 文件一起发给 Muse。</p>
+<input id="repo" placeholder="https://github.com/用户名/仓库名" aria-label="GitHub 仓库主页" autocomplete="off">
+<button id="copy">复制给 Muse</button>
+<p id="copyResult" aria-live="polite"></p><textarea id="copyText" aria-label="创建指令" hidden readonly></textarea></section>
+<p id="storage"></p>
+</dialog>
+<div id="failure" class="glass" hidden></div>
+<script>/*BUNDLE*/</script>
+</body></html>
