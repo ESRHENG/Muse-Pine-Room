@@ -1,3 +1,4 @@
+import brief from "../SPACE.txt";
 import { rooms, scenery } from "./scenery.js";
 import { indoor } from "./interior.js";
 import { residents } from "./resident.js";
@@ -1655,48 +1656,56 @@ function sync() {
   $("locate").disabled = detail === "正在查询";
   lightScene();
 }
-if (location.protocol !== "file:")
-  $("repo").value = "https://github.com/ESRHENG/Muse-Pine-Room";
+// The default clipboard payload is a standalone design brief. Never include
+// uploaded assets, free-form names, location, task content, or the current URL.
+$("repo").value = "https://github.com/ESRHENG/Muse-Pine-Room";
 const pages = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
 if (pages) {
   const name = location.pathname.split("/")[1];
   if (/^[a-z0-9_.-]+$/i.test(name) && name !== "index.html")
     $("repo").value = "https://github.com/" + pages[1] + "/" + name;
 }
-$("copy").onclick = async () => {
-  const src = $("repo").value.trim(),
-    m = src.match(
-      /^https:\/\/github\.com\/([a-z0-9-]+)\/([a-z0-9_.-]+)\/?(?:[?#].*)?$/i,
-    );
-  $("copyText").hidden = true;
-  if (src && (!m || !m[2].replace(/\.git$/i, "").replace(/\./g, ""))) {
-    $("copyResult").textContent = "请填 GitHub 仓库首页，或留空并附上本文件。";
-    return;
-  }
-  const target = src
-    ? "请读取 https://github.com/" +
-      m[1] +
-      "/" +
-      m[2].replace(/\.git$/i, "") +
-      " 的 README.md，按其中的创建指令使用仓库源码"
-    : "请使用我附上的自包含 HTML 文件，保留内嵌的 Three.js 和完整交互";
-  const msg =
-    target +
-    "，在我的 Muse Spaces 创建私人 3D 松间公寓。优先用你当前获准使用的 Muse 形象入住，取不到时让我选图或模型。保留六套风格和室内漫游，自检后给我入口。";
+async function copyBrief(msg) {
   $("copyText").value = msg;
   $("copyText").hidden = false;
-  $("copyResult").textContent = "可长按选择并复制下方指令。";
+  $("copyResult").textContent = "可长按选择并复制下方文字。";
   try {
     await navigator.clipboard.writeText(msg);
-    $("copyResult").textContent = src
-      ? "已复制，粘贴到 Muse 即可。"
-      : "已复制，请同时附上这个 HTML 文件。";
+    $("copyResult").textContent = "已复制，发到 Muse 聊天中创建私人 Space。";
   } catch {
-    $("copyResult").textContent = "请复制下方文字。";
-    $("copyText").value = msg;
-    $("copyText").hidden = false;
+    $("copyResult").textContent = "请手动复制下方文字，发到 Muse 聊天。";
+    $("copyText").focus();
     $("copyText").select();
   }
+}
+$("copy").onclick = () =>
+  copyBrief(
+    brief
+      .trim()
+      .replace("默认松间木屋。", "默认" + rooms[activeTheme][0] + "。"),
+  );
+$("copyLink").onclick = () => {
+  const m = $("repo")
+    .value.trim()
+    .match(
+      /^https:\/\/github\.com\/([a-z0-9-]+)\/([a-z0-9_.-]+)\/?(?:[?#].*)?$/i,
+    );
+  const repo = m?.[2].replace(/\.git$/i, "");
+  if (!repo || !repo.replace(/\./g, "")) {
+    $("copyText").hidden = true;
+    $("copyResult").textContent =
+      "请填写 GitHub 仓库主页，或用上方按钮复制全文。";
+    return;
+  }
+  const url =
+    "https://github.com/" + m[1] + "/" + repo + "/blob/main/SPACE.txt";
+  return copyBrief(
+    "请在我的 Muse Spaces 新建并保存私人 3D 松间公寓，使用你自己的形象和昵称入住。只参考这份文字设计 " +
+      url +
+      " ，以" +
+      rooms[activeTheme][0] +
+      "为默认风格，保留六套装修、角色动作和室内漫游。请用 Muse 自带的空间创建能力完成，自检后给我 Space 入口。",
+  );
 };
 let until = 0;
 function say(s) {
